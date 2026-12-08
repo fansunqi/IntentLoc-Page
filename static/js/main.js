@@ -20,7 +20,7 @@
 
   /* ---------- reveal on scroll ---------- */
   const revealTargets = document.querySelectorAll(
-    ".section-title, .lead, .figure, .card, .contrib-item, .takeaway, .callout, .table-wrap, .bench-card, .res, .note-card, .dist-chart, .bib"
+    ".section-title, .lead, .figure, .card, .contrib-item, .takeaway, .callout, .table-wrap, .bench-card, .res, .dist-chart, .bib"
   );
   const revealer = new IntersectionObserver(entries => {
     entries.forEach(e => {

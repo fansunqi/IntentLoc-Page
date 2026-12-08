@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="static/css/style.css?v=2">
+  <link rel="stylesheet" href="static/css/style.css?v=3">
 </head>
 <body>
 
@@ -288,21 +288,6 @@
       </button>
     </div>
     <p class="note center">Click a card to view the examples at full size.</p>
-
-    <h3 class="sub-title">Results on Atypical-GUI-Bench</h3>
-    <div class="table-wrap">
-      <table class="tbl">
-        <thead>
-          <tr><th>Model</th><th>Device<br>mockup</th><th>Long<br>screenshot</th><th>Multi-panel<br>design</th><th>Multi-window<br>or pane</th><th>Partial<br>UI view</th><th>Photographed<br>screen</th><th>Overall</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Qwen2.5-VL-3B-Finetuned</td><td>41.6</td><td>36.4</td><td>40.9</td><td>33.3</td><td>40.3</td><td>40.0</td><td>39.2</td></tr>
-          <tr><td>GUI-Actor-3B</td><td>39.5</td><td>41.6</td><td>47.5</td><td>47.8</td><td>47.8</td><td>35.0</td><td>43.7</td></tr>
-          <tr class="ours"><td><b class="sc">IntentLoc-GUI-3B</b></td><td><b>52.8</b><i class="up">+11.2</i></td><td><b>56.4</b><i class="up">+20.0</i></td><td><b>59.1</b><i class="up">+18.2</i></td><td><b>54.4</b><i class="up">+21.1</i></td><td><b>61.2</b><i class="up">+20.9</i></td><td><b>45.0</b><i class="up">+5.0</i></td><td><b>56.1</b><i class="up">+16.9</i></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Gains are relative to Qwen2.5-VL-3B-Finetuned, which shares our backbone and training data.</p>
   </div>
 </section>
 
@@ -357,73 +342,6 @@
           <tr data-g="7b" class="ours"><td><b class="sc">IntentLoc-GUI-7B</b> <span class="data-tag">GUI-Actor Data + 0.25M</span></td><td>Qwen2.5-VL-7B</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>85.7</b></td><td><b>84.4</b></td></tr>
         </tbody>
       </table>
-    </div>
-
-    <h3 class="sub-title">End-to-end agentic tasks</h3>
-    <p class="lead small">
-      In our agentic framework, a planner turns high-level instructions into stepwise subgoals and action types, and the grounding model executes each step. The planner is Claude-4.5-Sonnet on MobileWorld and AndroidWorld, and Qwen3-VL-235B-A22B-Thinking on OSWorld. Gains are relative to the planner used end to end.
-    </p>
-    <div class="table-wrap">
-      <table class="tbl results">
-        <thead>
-          <tr><th rowspan="2">Model</th><th colspan="4" class="span">MobileWorld</th><th rowspan="2">AndroidWorld</th><th rowspan="2">OSWorld</th></tr>
-          <tr><th>GUI-Only</th><th>User-Int.</th><th>MCP</th><th>Overall</th></tr>
-        </thead>
-        <tbody>
-          <tr class="group"><td colspan="7">End-to-end models</td></tr>
-          <tr><td>GUI-Owl-7B</td><td>7.7</td><td>–</td><td>–</td><td>4.5</td><td>66.4</td><td>29.4</td></tr>
-          <tr><td>GUI-Owl-32B</td><td>8.5</td><td>–</td><td>–</td><td>5.5</td><td>–</td><td>–</td></tr>
-          <tr><td>UI-Venus-7B</td><td>8.5</td><td>–</td><td>–</td><td>5.5</td><td>49.1</td><td>–</td></tr>
-          <tr><td>UI-Venus-72B</td><td>16.4</td><td>–</td><td>–</td><td>10.4</td><td>65.9</td><td>–</td></tr>
-          <tr><td>Qwen3-VL-8B</td><td>9.4</td><td>0.0</td><td>0.0</td><td>5.5</td><td>47.6</td><td>33.9</td></tr>
-          <tr><td>Qwen3-VL-32B</td><td>11.9</td><td>6.7</td><td>2.7</td><td>9.0</td><td>57.3</td><td>32.6</td></tr>
-          <tr><td>Qwen3-VL-235B-A22B-Instruct</td><td>12.8</td><td>4.4</td><td>5.4</td><td>9.5</td><td>63.7</td><td>31.6</td></tr>
-          <tr><td>Step-GUI-4B (GELab-Zero-4B)</td><td>16.1</td><td>6.7</td><td>–</td><td>10.9</td><td>63.9</td><td>31.9</td></tr>
-          <tr class="base"><td>Qwen3-VL-235B-A22B-Thinking</td><td>–</td><td>–</td><td>–</td><td>–</td><td>62.0</td><td>38.1</td></tr>
-          <tr class="base"><td>Claude-4.5-Sonnet</td><td>47.8</td><td>38.6</td><td>50.0</td><td>46.2</td><td>83.2</td><td>–</td></tr>
-          <tr class="group"><td colspan="7">Agentic framework (planner + grounding model)</td></tr>
-          <tr><td>Planner + UI-Ins-7B</td><td>47.8</td><td>37.8</td><td>50.0</td><td>43.8</td><td>80.2</td><td>40.7</td></tr>
-          <tr><td>Planner + GUI-Actor-7B</td><td>50.9</td><td>40.0</td><td>50.0</td><td>48.3</td><td>81.9</td><td>38.7</td></tr>
-          <tr class="ours"><td>Planner + <b class="sc">IntentLoc-GUI-7B</b></td><td><b>54.7</b><i class="up">+6.9</i></td><td><b>45.5</b><i class="up">+6.9</i></td><td><b>57.5</b><i class="up">+7.5</i></td><td><b>53.2</b><i class="up">+7.0</i></td><td><b>85.1</b><i class="up">+1.9</i></td><td><b>44.2</b><i class="up">+6.1</i></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="sub-title">Ablation studies</h3>
-    <div class="ablation-grid">
-      <div class="table-wrap">
-        <table class="tbl results compact">
-          <thead><tr><th>Setting</th><th>ScreenSpot-Pro</th><th>OSWorld-G</th><th>UI-I2E-Bench</th></tr></thead>
-          <tbody>
-            <tr class="group"><td colspan="4">Attention type</td></tr>
-            <tr class="ours light"><td>Crosshair Attention</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
-            <tr><td>Vanilla Cross-Attention</td><td>54.4<i class="down">−3.7</i></td><td>53.2<i class="down">−3.2</i></td><td>78.6<i class="down">−5.8</i></td></tr>
-            <tr class="group"><td colspan="4">Visual features</td></tr>
-            <tr class="ours light"><td>Dual Visual Feature Fusion</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
-            <tr><td>Only raw features</td><td>50.6<i class="down">−7.5</i></td><td>49.8<i class="down">−6.6</i></td><td>72.5<i class="down">−11.9</i></td></tr>
-            <tr><td>Only contextualized features</td><td>56.2<i class="down">−1.9</i></td><td>53.7<i class="down">−2.7</i></td><td>80.9<i class="down">−3.5</i></td></tr>
-            <tr class="group"><td colspan="4">Crosshair loss weight</td></tr>
-            <tr><td>λ<sub>crosshair</sub> = 0.0</td><td>54.3<i class="down">−3.8</i></td><td>53.2<i class="down">−3.2</i></td><td>78.8<i class="down">−5.6</i></td></tr>
-            <tr class="ours light"><td>λ<sub>crosshair</sub> = 0.2</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
-            <tr><td>λ<sub>crosshair</sub> = 0.4</td><td>56.1<i class="down">−2.0</i></td><td><b>56.4</b></td><td>84.2<i class="down">−0.2</i></td></tr>
-            <tr><td>λ<sub>crosshair</sub> = 0.6</td><td>54.8<i class="down">−3.3</i></td><td>53.9<i class="down">−2.5</i></td><td>82.7<i class="down">−1.7</i></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="ablation-notes">
-        <div class="note-card">
-          <h4>Crosshair guidance matters, <em>if supervised</em></h4>
-          <p>Crosshair Attention improves accuracy by 3.7 / 3.2 / 5.8 points. With λ<sub>crosshair</sub> = 0, it performs on par with vanilla cross-attention, so the spatial bias helps only when each crosshair is supervised toward the target.</p>
-        </div>
-        <div class="note-card">
-          <h4>Two views of the image beat one</h4>
-          <p>Fusing raw and contextualized visual features outperforms either alone. Removing the contextualized features costs up to 11.9 points.</p>
-        </div>
-        <div class="note-card">
-          <h4>λ ≈ 0.2 balances the losses</h4>
-          <p>Moderate crosshair supervision gives the best trade-off between the patch loss and the geometric loss.</p>
-        </div>
-      </div>
     </div>
   </div>
 </section>
@@ -547,6 +465,6 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="static/js/main.js?v=2"></script>
+<script defer src="static/js/main.js?v=3"></script>
 </body>
 </html>
