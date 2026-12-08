@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IntentLoc: Reframing GUI Grounding as Intent-Level Object Detection</title>
+  <meta name="description" content="IntentLoc reframes GUI grounding as intent-level object detection, using VLM semantic queries and Crosshair Attention to progressively locate small GUI targets. We also introduce Atypical-GUI-Bench.">
+  <meta property="og:title" content="IntentLoc: Reframing GUI Grounding as Intent-Level Object Detection">
+  <meta property="og:description" content="Intent-level object detection with Crosshair Attention for precise and robust GUI grounding.">
+  <meta property="og:image" content="static/images/motivation.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="topnav" id="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="#top"><img src="static/images/target.png" alt=""> IntentLoc</a>
+    <div class="navlinks">
+      <a href="#abstract">Abstract</a>
+      <a href="#preanalysis">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <h1 class="title">
+      <img class="title-emoji" src="static/images/target.png" alt="">
+      <span>Reframing GUI Grounding as <br><em>Intent-Level Object Detection</em></span>
+    </h1>
+
+    <!-- Authors: fill in later -->
+    <div class="authors" id="authors">
+      <!-- e.g. <span class="author"><a href="#">First Author</a><sup>1</sup></span> -->
+    </div>
+    <div class="affiliations" id="affiliations">
+      <!-- e.g. <span><sup>1</sup>Institution</span> -->
+    </div>
+    <div class="venue" id="venue"><!-- e.g. ICLR 2027 --></div>
+
+    <div class="links">
+      <!-- Paper PDF: set href when available -->
+      <a class="btn disabled" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        Paper <small>soon</small>
+      </a>
+      <!-- arXiv: set href when available -->
+      <a class="btn disabled" aria-disabled="true" title="Coming soon">
+        <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        arXiv <small>soon</small>
+      </a>
+      <a class="btn" href="https://github.com/fansunqi/IntentLoc" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" class="fill"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="https://github.com/fansunqi/IntentLoc-Jittor" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+        Jittor
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench" target="_blank" rel="noopener">
+        <span class="hf">🤗</span>
+        Benchmark
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/fansunqi/IntentLoc-Grounding-Data" target="_blank" rel="noopener">
+        <span class="hf">🤗</span>
+        Training Data
+      </a>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">+10.6</div>
+        <div class="stat-label">avg. points over coordinate prediction<br><span>same backbone &amp; data</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">58.1</div>
+        <div class="stat-label">ScreenSpot-Pro accuracy<br><span>IntentLoc-GUI-7B</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">85.7</div>
+        <div class="stat-label">MMBench-GUI-L2 accuracy<br><span>IntentLoc-GUI-7B</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">+16.9</div>
+        <div class="stat-label">points on Atypical-GUI-Bench<br><span>3B, vs. finetuned Qwen2.5-VL</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ TEASER ============ -->
+<section class="section teaser">
+  <div class="container wide">
+    <figure class="figure">
+      <img src="static/images/motivation.png" alt="Comparison of LLM coordinate prediction, detection models and IntentLoc" class="zoomable">
+      <figcaption>
+        <b>(a)</b> LLM-based coordinate prediction relies on an error-prone position-to-coordinate mapping, while
+        <b>(b)</b> detection models offer strong spatial modeling but lack high-level intent understanding.
+        <b>(c)</b> <span class="sc">IntentLoc</span> bridges the two paradigms: a semantic query from the VLM interacts with visual features to produce a patch probability distribution, enabling precise and robust grounding.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ ABSTRACT ============ -->
+<section class="section" id="abstract">
+  <div class="container narrow">
+    <h2 class="section-title"><span class="eyebrow">Overview</span>Abstract</h2>
+    <p class="abstract">
+      Currently, Vision-Language Model (VLM)-based GUI agents formulate grounding as coordinate prediction, forcing the model to learn a mapping from spatial locations to discrete coordinate tokens without explicit spatial supervision.
+      To address this limitation, we revisit GUI grounding from a spatial detection perspective and find that existing object detectors propose GUI-element-like regions but rarely rank the intended one first, i.e., they lack high-level intent understanding.
+      We therefore propose <b class="sc">IntentLoc</b>, an intent-level object detection model that uses high-level semantic queries to equip a detector with intent understanding ability and introduces <b>Crosshair Attention</b> to progressively locate small GUI targets.
+      Under the same backbone and training data, <span class="sc">IntentLoc-GUI</span> outperforms pure coordinate prediction baselines by <b>10.6 points</b>, averaged with equal weight over four GUI grounding benchmarks and two model sizes.
+      We further introduce <b>Atypical-GUI-Bench</b>, a manually curated benchmark for evaluating the robustness and generalization of GUI grounding models under atypical in-the-wild visual observations.
+      Additionally, when integrated into an agentic framework with a VLM planner, our approach improves success on end-to-end GUI tasks.
+    </p>
+
+    <div class="contrib">
+      <div class="contrib-item">
+        <div class="contrib-num">01</div>
+        <h3>Intent-Level Object Detection</h3>
+        <p>A systematic study shows GroundingDINO can localize GUI elements but lacks intent understanding. We propose ILOD: localize the target implied by <em>what the user intends to do</em>, not by an object name.</p>
+      </div>
+      <div class="contrib-item">
+        <div class="contrib-num">02</div>
+        <h3>IntentLoc &amp; Crosshair Attention</h3>
+        <p>A detection architecture driven by a VLM semantic query. Layer-wise, geometrically supervised crosshairs progressively steer cross-attention toward small targets.</p>
+      </div>
+      <div class="contrib-item">
+        <div class="contrib-num">03</div>
+        <h3>Atypical-GUI-Bench</h3>
+        <p>1,000 manually curated in-the-wild samples across six categories (device mockups, long screenshots, photographed screens, …) to test robustness and generalization.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRE-ANALYSIS ============ -->
+<section class="section alt" id="preanalysis">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Motivation</span>Why GroundingDINO Fails on GUI Grounding</h2>
+    <p class="lead">
+      Can GUI grounding be viewed as visual object detection? We fine-tune GroundingDINO, the most widely adopted open-vocabulary detector, on 500 to 1M GUI examples and report Hit@<i>k</i> on a validation split, ScreenSpot, ScreenSpot-v2 and ScreenSpot-Pro. A training-free OCR reranker helps separate failures of <em>localization</em> from failures of <em>semantic ranking</em>.
+    </p>
+    <div class="two-col">
+      <figure class="figure">
+        <img src="static/images/preanalysis.png" alt="Scaling GroundingDINO for GUI grounding" class="zoomable">
+        <figcaption>Scaling GroundingDINO for GUI grounding. Rows show Hit@1/3/10; curves compare whole-prompt and target-span supervision, with and without OCR reranking.</figcaption>
+      </figure>
+      <div class="takeaways">
+        <div class="takeaway">
+          <div class="tk-icon">1</div>
+          <div>
+            <h4>Semantic ranking is the primary bottleneck</h4>
+            <p>Hit@1 stays far below Hit@3 and Hit@10, and OCR reranking helps substantially. The detector finds plausible GUI elements but fails to rank the intended one first.</p>
+          </div>
+        </div>
+        <div class="takeaway">
+          <div class="tk-icon">2</div>
+          <div>
+            <h4>Scaling does not ensure generalization</h4>
+            <p>More data improves i.i.d. validation, but gains on professional ScreenSpot-Pro GUIs remain limited and non-monotonic.</p>
+          </div>
+        </div>
+        <div class="takeaway">
+          <div class="tk-icon">3</div>
+          <div>
+            <h4>Target spans give only modest gains</h4>
+            <p>Detector-friendly prompts do not fix GroundingDINO's weak semantic understanding of user intent.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Takeaway.</b> Detectors have the spatial localization potential, but lack <em>intent understanding</em>. This motivates <b>Intent-Level Object Detection (ILOD)</b>: queries specify what the user intends to do (e.g., “run simulation in Vivado”), not what the object is.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section" id="method">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Method</span><span class="sc">IntentLoc</span> Architecture</h2>
+    <p class="lead">
+      <span class="sc">IntentLoc</span> extracts an intent-level semantic query from a VLM backbone, builds visual memory by fusing raw and contextualized visual features, and localizes the target with an <i>L</i>-layer Crosshair Attention decoder and Direct Cross-Attention Readout (DCAR).
+    </p>
+    <figure class="figure framed">
+      <img src="static/images/architecture.png" alt="IntentLoc architecture" class="zoomable">
+      <figcaption><b>Top left:</b> extract the semantic query and visual features from the VLM backbone. <b>Bottom left:</b> the encoder aggregates the fused visual features. <b>Right:</b> the decoder introduces layer-wise crosshairs to guide cross-attention and localize the target.</figcaption>
+    </figure>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-tag">Query &amp; Memory</div>
+        <h3>Semantic Query + Dual Visual Fusion</h3>
+        <p>The VLM hidden state of a special placeholder token, appended after the instruction, serves as the intent-level query. Raw ViT features (local appearance) and VLM-contextualized features (instruction-aware semantics) are fused with a learned gate:</p>
+        <div class="math">$$\tilde{\mathbf{e}}_j=\rho\,\mathbf{e}_j+(1-\rho)\,\mathbf{h}^{v}_j$$</div>
+      </div>
+      <div class="card accent">
+        <div class="card-tag">Key innovation</div>
+        <h3>Crosshair Attention</h3>
+        <p>Each decoder layer derives a 2D crosshair from the evolving query and adds a Gaussian spatial prior to cross-attention logits, suppressing distant distractors (Q from the query, K from visual memory):</p>
+        <div class="math">$$a_j^{(l,k)}=\frac{\mathbf{Q}^{\top}\mathbf{K}_j}{\sqrt{d_a}}-\frac{\|\mathbf{c}_j-\mathbf{r}^{(l)}\|_2^2}{2s_l^2}$$</div>
+        <p class="small">Every crosshair is directly supervised with an L1 loss to the target center, realizing a coarse-to-fine <em>“hypothesize, attend, refine”</em> process.</p>
+      </div>
+      <div class="card">
+        <div class="card-tag">Output</div>
+        <h3>Direct Cross-Attention Readout</h3>
+        <p>The final-layer attention logits, mixed across heads, directly become the patch distribution, without a separate scoring head:</p>
+        <div class="math">$$\hat{y}_j=\operatorname{softmax}_j\Big(\textstyle\sum_k[\operatorname{softmax}(\boldsymbol{\omega})]_k\,a_j^{(L,k)}\Big)$$</div>
+        <p class="small">Trained with <span class="nowrap">$\mathcal{L}=\mathrm{KL}(\mathbf{y}\|\hat{\mathbf{y}})+0.2\,\mathcal{L}_{\text{crosshair}}$</span>.</p>
+      </div>
+    </div>
+
+    <div class="compare-table">
+      <h3 class="sub-title">How <span class="sc">IntentLoc</span> differs</h3>
+      <div class="table-wrap">
+        <table class="tbl checks">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Intent Query<br>from VLM</th>
+              <th>Iterative Query<br>Refinement</th>
+              <th>Coarse-to-Fine<br>Localization</th>
+              <th>Location-Guided<br>Attention</th>
+              <th>Explicit Location<br>Supervision</th>
+              <th>Dual Visual<br>Feature Fusion</th>
+              <th>Direct Cross-Attn<br>Readout</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>GUI-Actor</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+            <tr><td>MolmoPoint</td><td class="y">✓</td><td class="p">△</td><td class="p">△</td><td class="p">△</td><td class="p">△</td><td class="n">✗</td><td class="n">✗</td></tr>
+            <tr class="sep"><td>SMCA</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
+            <tr><td>DAB-DETR</td><td class="n">✗</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+            <tr><td>Grounding DINO</td><td class="n">✗</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+            <tr class="ours sep"><td><b class="sc">IntentLoc</b> (Ours)</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">△: achieved via additional generated tokens rather than decoder layers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENCHMARK ============ -->
+<section class="section alt" id="benchmark">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Benchmark</span>Atypical-GUI-Bench</h2>
+    <p class="lead">
+      Existing GUI grounding benchmarks mostly use standard screenshots or synthetic transformations. <b>Atypical-GUI-Bench</b> contains <b>1,000</b> manually curated examples preserved in the forms in which they were collected <em>in the wild</em>, testing generalization to atypical visual formats and robustness under realistic distribution shifts.
+      <a class="inline-link" href="https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench" target="_blank" rel="noopener">Download on 🤗 Hugging Face →</a>
+    </p>
+
+    <div class="bench-grid">
+      <button class="bench-card" data-full="static/images/bench_device_mockup.jpg" data-alt="static/images/bench_device_mockup_2.jpg">
+        <div class="bench-thumb"><img src="static/images/bench_device_mockup.jpg" alt="Device mockup example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Device mockup</h4><span class="count">233</span></div>
+        <p>A GUI embedded in a rendered phone, tablet, laptop or monitor with substantial non-screen content.</p>
+      </button>
+      <button class="bench-card" data-full="static/images/bench_long_screenshot.jpg" data-alt="static/images/bench_long_screenshot_2.jpg">
+        <div class="bench-thumb top"><img src="static/images/bench_long_screenshot.jpg" alt="Long screenshot example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Long screenshot</h4><span class="count">250</span></div>
+        <p>A semantically continuous page or list whose length substantially exceeds a normal viewport.</p>
+      </button>
+      <button class="bench-card" data-full="static/images/bench_multi_panel_design.jpg" data-alt="static/images/bench_multi_panel_design_2.jpg">
+        <div class="bench-thumb"><img src="static/images/bench_multi_panel_design.jpg" alt="Multi-panel design example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Multi-panel design</h4><span class="count">320</span></div>
+        <p>Multiple pages, states, artboards or devices on a design canvas; the instruction targets one panel.</p>
+      </button>
+      <button class="bench-card" data-full="static/images/bench_multi_window_or_pane.jpg" data-alt="static/images/bench_multi_window_or_pane_2.jpg">
+        <div class="bench-thumb"><img src="static/images/bench_multi_window_or_pane.jpg" alt="Multi-window example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Multi-window or pane</h4><span class="count">90</span></div>
+        <p>Multiple windows, overlays, dialogs or semantically distinct panes within one workspace.</p>
+      </button>
+      <button class="bench-card" data-full="static/images/bench_partial_ui_view.jpg" data-alt="static/images/bench_partial_ui_view_2.jpg">
+        <div class="bench-thumb contain"><img src="static/images/bench_partial_ui_view_2.jpg" alt="Partial UI view example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Partial UI view</h4><span class="count">67</span></div>
+        <p>A dialog, toolbar, plugin panel or window region with incomplete global screen context.</p>
+      </button>
+      <button class="bench-card" data-full="static/images/bench_photographed_screen.jpg" data-alt="static/images/bench_photographed_screen_2.jpg">
+        <div class="bench-thumb"><img src="static/images/bench_photographed_screen.jpg" alt="Photographed screen example" loading="lazy"></div>
+        <div class="bench-meta"><h4>Photographed screen</h4><span class="count">40</span></div>
+        <p>A physical display captured by a camera, with bezels, perspective, reflections or moiré.</p>
+      </button>
+    </div>
+    <p class="note center">Click a card to view the examples at full size.</p>
+
+    <h3 class="sub-title">Results on Atypical-GUI-Bench</h3>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>Model</th><th>Device<br>mockup</th><th>Long<br>screenshot</th><th>Multi-panel<br>design</th><th>Multi-window<br>or pane</th><th>Partial<br>UI view</th><th>Photographed<br>screen</th><th>Overall</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen2.5-VL-3B-Finetuned</td><td>41.6</td><td>36.4</td><td>40.9</td><td>33.3</td><td>40.3</td><td>40.0</td><td>39.2</td></tr>
+          <tr><td>GUI-Actor-3B</td><td>39.5</td><td>41.6</td><td>47.5</td><td>47.8</td><td>47.8</td><td>35.0</td><td>43.7</td></tr>
+          <tr class="ours"><td><b class="sc">IntentLoc-GUI-3B</b></td><td><b>52.8</b><i class="up">+11.2</i></td><td><b>56.4</b><i class="up">+20.0</i></td><td><b>59.1</b><i class="up">+18.2</i></td><td><b>54.4</b><i class="up">+21.1</i></td><td><b>61.2</b><i class="up">+20.9</i></td><td><b>45.0</b><i class="up">+5.0</i></td><td><b>56.1</b><i class="up">+16.9</i></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Gains are relative to Qwen2.5-VL-3B-Finetuned, which shares our backbone and training data.</p>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section" id="results">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Experiments</span>Results</h2>
+
+    <h3 class="sub-title first">GUI grounding benchmarks</h3>
+    <p class="lead small">
+      Baselines marked <span class="data-tag">GUI-Actor Data</span> are trained on the same 1.25M GUI-Actor data and backbone as <span class="sc">IntentLoc-GUI</span>. Gains are relative to the finetuned Qwen2.5-VL baseline of the same size.
+    </p>
+    <div class="seg" role="tablist" data-target="grounding-table">
+      <button class="active" data-filter="all">All</button>
+      <button data-filter="3b">~3B</button>
+      <button data-filter="7b">7B</button>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl results" id="grounding-table">
+        <thead>
+          <tr><th>Model</th><th>Backbone</th><th>ScreenSpot-Pro</th><th>OSWorld-G</th><th>MMBench-GUI-L2</th><th>UI-I2E-Bench</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group" data-g="prop"><td colspan="6">Proprietary models</td></tr>
+          <tr data-g="prop"><td>GPT-4o</td><td>–</td><td>0.8</td><td>–</td><td>2.9</td><td>15.2</td></tr>
+          <tr data-g="prop"><td>Claude Computer Use</td><td>–</td><td>17.1</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr data-g="prop"><td>Operator</td><td>–</td><td>36.6</td><td>40.6</td><td>–</td><td>–</td></tr>
+          <tr data-g="prop"><td>Gemini-2.5-Pro</td><td>–</td><td>11.4</td><td>45.2</td><td>–</td><td>–</td></tr>
+          <tr data-g="prop"><td>Claude 3.7 Sonnet</td><td>–</td><td>27.7</td><td>–</td><td>4.7</td><td>–</td></tr>
+
+          <tr class="group" data-g="3b"><td colspan="6">Open-source models (~3B)</td></tr>
+          <tr data-g="3b"><td>GroundingDINO-Finetuned <span class="data-tag">GUI-Actor Data</span></td><td>–</td><td>3.3</td><td>4.3</td><td>13.1</td><td>11.9</td></tr>
+          <tr data-g="3b"><td>GroundingDINO-Finetuned + OCR-Reranker</td><td>–</td><td>11.6</td><td>10.1</td><td>13.1</td><td>16.7</td></tr>
+          <tr data-g="3b"><td>OS-Atlas-4B</td><td>InternVL2-4B</td><td>3.7</td><td>–</td><td>–</td><td>44.3</td></tr>
+          <tr data-g="3b"><td>Aria-UI</td><td>Aria</td><td>11.3</td><td>–</td><td>–</td><td>–</td></tr>
+          <tr data-g="3b"><td>Qwen2.5-VL-3B</td><td>–</td><td>16.1</td><td>27.3</td><td>32.9</td><td>41.7</td></tr>
+          <tr data-g="3b" class="base"><td>Qwen2.5-VL-3B-Finetuned <span class="data-tag">GUI-Actor Data</span></td><td>Qwen2.5-VL-3B</td><td>31.1</td><td>34.8</td><td>50.5</td><td>59.2</td></tr>
+          <tr data-g="3b"><td>GUI-Actor-3B</td><td>Qwen2.5-VL-3B</td><td>42.2</td><td>40.3</td><td>73.4</td><td>63.7</td></tr>
+          <tr data-g="3b" class="ours"><td><b class="sc">IntentLoc-GUI-3B</b> <span class="data-tag">GUI-Actor Data</span></td><td>Qwen2.5-VL-3B</td><td><b>44.7</b><i class="up">+13.6</i></td><td><b>45.7</b><i class="up">+10.9</i></td><td><b>75.1</b><i class="up">+24.6</i></td><td><b>67.1</b><i class="up">+7.9</i></td></tr>
+
+          <tr class="group" data-g="7b"><td colspan="6">Open-source models (7B)</td></tr>
+          <tr data-g="7b"><td>Qwen2.5-VL-7B</td><td>–</td><td>26.8</td><td>31.4</td><td>33.9</td><td>53.8</td></tr>
+          <tr data-g="7b"><td>JEDI-7B</td><td>Qwen2.5-VL-7B</td><td>39.5</td><td>54.1</td><td>75.1</td><td>–</td></tr>
+          <tr data-g="7b" class="base"><td>Qwen2.5-VL-7B-Finetuned <span class="data-tag">GUI-Actor Data</span></td><td>Qwen2.5-VL-7B</td><td>42.4</td><td>47.5</td><td>73.0</td><td>64.9</td></tr>
+          <tr data-g="7b"><td>GUI-Actor-7B</td><td>Qwen2.5-VL-7B</td><td>44.6</td><td>42.2</td><td>76.5</td><td>68.2</td></tr>
+          <tr data-g="7b" class="ours light"><td><b class="sc">IntentLoc-GUI-7B</b> <span class="data-tag">GUI-Actor Data</span></td><td>Qwen2.5-VL-7B</td><td>49.2<i class="up">+6.8</i></td><td>51.8<i class="up">+4.3</i></td><td>81.2<i class="up">+8.2</i></td><td>73.6<i class="up">+8.7</i></td></tr>
+          <tr data-g="7b"><td>UI-TARS-1.5-7B</td><td>Qwen2.5-VL-7B</td><td>49.6</td><td>52.8</td><td>64.3</td><td>73.2</td></tr>
+          <tr data-g="7b"><td>GTA1-7B</td><td>Qwen2.5-VL-7B</td><td>50.1</td><td>55.1</td><td>78.5</td><td>78.2</td></tr>
+          <tr data-g="7b"><td>UI-Venus-Ground-7B</td><td>Qwen2.5-VL-7B</td><td>50.8</td><td>54.6</td><td>79.9</td><td>–</td></tr>
+          <tr data-g="7b"><td>UI-Ins-7B</td><td>Qwen2.5-VL-7B</td><td>52.2</td><td>–</td><td>83.1</td><td>81.1</td></tr>
+          <tr data-g="7b"><td>GUI-Owl-7B</td><td>Qwen2.5-VL-7B</td><td>54.9</td><td>55.9</td><td>80.5</td><td>–</td></tr>
+          <tr data-g="7b" class="ours"><td><b class="sc">IntentLoc-GUI-7B</b> <span class="data-tag">GUI-Actor Data + 0.25M</span></td><td>Qwen2.5-VL-7B</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>85.7</b></td><td><b>84.4</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">End-to-end agentic tasks</h3>
+    <p class="lead small">
+      In our agentic framework, a planner turns high-level instructions into stepwise subgoals and action types, and the grounding model executes each step. The planner is Claude-4.5-Sonnet on MobileWorld and AndroidWorld, and Qwen3-VL-235B-A22B-Thinking on OSWorld. Gains are relative to the planner used end to end.
+    </p>
+    <div class="table-wrap">
+      <table class="tbl results">
+        <thead>
+          <tr><th rowspan="2">Model</th><th colspan="4" class="span">MobileWorld</th><th rowspan="2">AndroidWorld</th><th rowspan="2">OSWorld</th></tr>
+          <tr><th>GUI-Only</th><th>User-Int.</th><th>MCP</th><th>Overall</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="7">End-to-end models</td></tr>
+          <tr><td>GUI-Owl-7B</td><td>7.7</td><td>–</td><td>–</td><td>4.5</td><td>66.4</td><td>29.4</td></tr>
+          <tr><td>GUI-Owl-32B</td><td>8.5</td><td>–</td><td>–</td><td>5.5</td><td>–</td><td>–</td></tr>
+          <tr><td>UI-Venus-7B</td><td>8.5</td><td>–</td><td>–</td><td>5.5</td><td>49.1</td><td>–</td></tr>
+          <tr><td>UI-Venus-72B</td><td>16.4</td><td>–</td><td>–</td><td>10.4</td><td>65.9</td><td>–</td></tr>
+          <tr><td>Qwen3-VL-8B</td><td>9.4</td><td>0.0</td><td>0.0</td><td>5.5</td><td>47.6</td><td>33.9</td></tr>
+          <tr><td>Qwen3-VL-32B</td><td>11.9</td><td>6.7</td><td>2.7</td><td>9.0</td><td>57.3</td><td>32.6</td></tr>
+          <tr><td>Qwen3-VL-235B-A22B-Instruct</td><td>12.8</td><td>4.4</td><td>5.4</td><td>9.5</td><td>63.7</td><td>31.6</td></tr>
+          <tr><td>Step-GUI-4B (GELab-Zero-4B)</td><td>16.1</td><td>6.7</td><td>–</td><td>10.9</td><td>63.9</td><td>31.9</td></tr>
+          <tr class="base"><td>Qwen3-VL-235B-A22B-Thinking</td><td>–</td><td>–</td><td>–</td><td>–</td><td>62.0</td><td>38.1</td></tr>
+          <tr class="base"><td>Claude-4.5-Sonnet</td><td>47.8</td><td>38.6</td><td>50.0</td><td>46.2</td><td>83.2</td><td>–</td></tr>
+          <tr class="group"><td colspan="7">Agentic framework (planner + grounding model)</td></tr>
+          <tr><td>Planner + UI-Ins-7B</td><td>47.8</td><td>37.8</td><td>50.0</td><td>43.8</td><td>80.2</td><td>40.7</td></tr>
+          <tr><td>Planner + GUI-Actor-7B</td><td>50.9</td><td>40.0</td><td>50.0</td><td>48.3</td><td>81.9</td><td>38.7</td></tr>
+          <tr class="ours"><td>Planner + <b class="sc">IntentLoc-GUI-7B</b></td><td><b>54.7</b><i class="up">+6.9</i></td><td><b>45.5</b><i class="up">+6.9</i></td><td><b>57.5</b><i class="up">+7.5</i></td><td><b>53.2</b><i class="up">+7.0</i></td><td><b>85.1</b><i class="up">+1.9</i></td><td><b>44.2</b><i class="up">+6.1</i></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">Ablation studies</h3>
+    <div class="ablation-grid">
+      <div class="table-wrap">
+        <table class="tbl results compact">
+          <thead><tr><th>Setting</th><th>ScreenSpot-Pro</th><th>OSWorld-G</th><th>UI-I2E-Bench</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="4">Attention type</td></tr>
+            <tr class="ours light"><td>Crosshair Attention</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
+            <tr><td>Vanilla Cross-Attention</td><td>54.4<i class="down">−3.7</i></td><td>53.2<i class="down">−3.2</i></td><td>78.6<i class="down">−5.8</i></td></tr>
+            <tr class="group"><td colspan="4">Visual features</td></tr>
+            <tr class="ours light"><td>Dual Visual Feature Fusion</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
+            <tr><td>Only raw features</td><td>50.6<i class="down">−7.5</i></td><td>49.8<i class="down">−6.6</i></td><td>72.5<i class="down">−11.9</i></td></tr>
+            <tr><td>Only contextualized features</td><td>56.2<i class="down">−1.9</i></td><td>53.7<i class="down">−2.7</i></td><td>80.9<i class="down">−3.5</i></td></tr>
+            <tr class="group"><td colspan="4">Crosshair loss weight</td></tr>
+            <tr><td>λ<sub>crosshair</sub> = 0.0</td><td>54.3<i class="down">−3.8</i></td><td>53.2<i class="down">−3.2</i></td><td>78.8<i class="down">−5.6</i></td></tr>
+            <tr class="ours light"><td>λ<sub>crosshair</sub> = 0.2</td><td><b>58.1</b></td><td><b>56.4</b></td><td><b>84.4</b></td></tr>
+            <tr><td>λ<sub>crosshair</sub> = 0.4</td><td>56.1<i class="down">−2.0</i></td><td><b>56.4</b></td><td>84.2<i class="down">−0.2</i></td></tr>
+            <tr><td>λ<sub>crosshair</sub> = 0.6</td><td>54.8<i class="down">−3.3</i></td><td>53.9<i class="down">−2.5</i></td><td>82.7<i class="down">−1.7</i></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ablation-notes">
+        <div class="note-card">
+          <h4>Crosshair guidance matters, <em>if supervised</em></h4>
+          <p>Crosshair Attention improves accuracy by 3.7 / 3.2 / 5.8 points. With λ<sub>crosshair</sub> = 0, it performs on par with vanilla cross-attention, so the spatial bias helps only when each crosshair is supervised toward the target.</p>
+        </div>
+        <div class="note-card">
+          <h4>Two views of the image beat one</h4>
+          <p>Fusing raw and contextualized visual features outperforms either alone. Removing the contextualized features costs up to 11.9 points.</p>
+        </div>
+        <div class="note-card">
+          <h4>λ ≈ 0.2 balances the losses</h4>
+          <p>Moderate crosshair supervision gives the best trade-off between the patch loss and the geometric loss.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALYSIS ============ -->
+<section class="section alt" id="analysis">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Analysis</span>Crosshairs Converge, Coarse to Fine</h2>
+
+    <div class="conv-grid">
+      <div class="viewer">
+        <div class="seg" role="tablist" data-viewer="conv">
+          <button class="active" data-idx="0">Unreal Engine</button>
+          <button data-idx="1">Excel (macOS)</button>
+        </div>
+        <figure class="figure viewer-fig" id="conv-viewer">
+          <img src="static/images/vis_crosshair_convergence_unreal.jpg" alt="Crosshair convergence example" class="zoomable">
+          <figcaption></figcaption>
+        </figure>
+      </div>
+      <div class="dist-chart">
+        <h4>Distance to target on ScreenSpot-Pro</h4>
+        <p class="chart-sub">Mean normalized Euclidean distance to the ground-truth box center (lower is better)</p>
+        <div class="bars" id="dist-bars">
+          <div class="bar" data-v="0.39" data-l="Layer-1 crosshair"><div class="fill"></div><span class="val">0.39</span><span class="lab">C1</span></div>
+          <div class="bar" data-v="0.29" data-l="Layer-2 crosshair"><div class="fill"></div><span class="val">0.29</span><span class="lab">C2</span></div>
+          <div class="bar" data-v="0.27" data-l="Layer-3 crosshair"><div class="fill"></div><span class="val">0.27</span><span class="lab">C3</span></div>
+          <div class="bar final" data-v="0.15" data-l="Final prediction"><div class="fill"></div><span class="val">0.15</span><span class="lab">Pred.</span></div>
+        </div>
+        <div class="chart-tip" id="chart-tip" role="status"></div>
+        <p class="chart-foot">The distance shrinks monotonically through the decoder layers: each layer refines the previous layer's location hypothesis using visual evidence.</p>
+      </div>
+    </div>
+
+    <figure class="figure framed mt">
+      <img src="static/images/attention_compare.jpg" alt="Attention with and without crosshair training" class="zoomable">
+      <figcaption>Attention maps from models trained <b>without</b> vs. <b>with</b> crosshair supervision (only attention &gt; 10<sup>−3</sup> shown). The crosshair-guided spatial bias strengthens and concentrates attention around the ground-truth target (green box).</figcaption>
+    </figure>
+
+    <h3 class="sub-title">Small targets: <span class="sc">IntentLoc</span> vs. coordinate prediction</h3>
+    <p class="lead small">
+      Targets occupying less than 0.01% of the screen. <span class="legend-dot blue"></span><b>Blue circle</b>: <span class="sc">IntentLoc-GUI-3B</span>. <span class="legend-dot red"></span><b>Red cross</b>: Qwen2.5-VL-3B-Finetuned (same backbone &amp; data). <span class="legend-dot green"></span><b>Green</b>: ground truth.
+    </p>
+    <div class="viewer">
+      <div class="seg" role="tablist" data-viewer="small">
+        <button class="active" data-idx="0">Underline button</button>
+        <button data-idx="1">Red flag</button>
+        <button data-idx="2">Clear input</button>
+        <button data-idx="3">Mount volume</button>
+      </div>
+      <figure class="figure viewer-fig framed" id="small-viewer">
+        <img src="static/images/vis_small_target_underline_button.jpg" alt="Small target example" class="zoomable">
+        <figcaption></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section class="section" id="resources">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Open Source</span>Resources</h2>
+    <div class="res-grid">
+      <a class="res" href="https://github.com/fansunqi/IntentLoc" target="_blank" rel="noopener">
+        <div class="res-icon">⌘</div>
+        <div><h4>Code (PyTorch)</h4><p>Training, inference and evaluation code.</p><span class="res-url">github.com/fansunqi/IntentLoc</span></div>
+      </a>
+      <a class="res" href="https://github.com/fansunqi/IntentLoc-Jittor" target="_blank" rel="noopener">
+        <div class="res-icon">J</div>
+        <div><h4>Jittor Implementation</h4><p>IntentLoc implemented in the Jittor framework.</p><span class="res-url">github.com/fansunqi/IntentLoc-Jittor</span></div>
+      </a>
+      <a class="res" href="https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench" target="_blank" rel="noopener">
+        <div class="res-icon">🤗</div>
+        <div><h4>Atypical-GUI-Bench</h4><p>1,000 in-the-wild grounding examples across 6 categories.</p><span class="res-url">huggingface.co/datasets/fansunqi/Atypical-GUI-Bench</span></div>
+      </a>
+      <a class="res" href="https://huggingface.co/datasets/fansunqi/IntentLoc-Grounding-Data" target="_blank" rel="noopener">
+        <div class="res-icon">🤗</div>
+        <div><h4>Training Data</h4><p>Our open-source GUI grounding training data.</p><span class="res-url">huggingface.co/datasets/fansunqi/IntentLoc-Grounding-Data</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BIBTEX ============ -->
+<section class="section alt" id="bibtex">
+  <div class="container narrow">
+    <h2 class="section-title"><span class="eyebrow">Cite</span>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+      <!-- Update authors / venue / arXiv when available -->
+<pre id="bib-text">@article{intentloc,
+  title   = {Reframing GUI Grounding as Intent-Level Object Detection},
+  author  = {},
+  journal = {},
+  year    = {}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p><img src="static/images/target.png" alt="" class="foot-emoji"> <span class="sc">IntentLoc</span>: Reframing GUI Grounding as Intent-Level Object Detection</p>
+    <p class="muted">This page is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-nav lb-prev" aria-label="Previous">‹</button>
+  <img alt="">
+  <button class="lb-nav lb-next" aria-label="Next">›</button>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>
