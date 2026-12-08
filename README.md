@@ -4,6 +4,7 @@ Project page for **Reframing GUI Grounding as Intent-Level Object Detection** (I
 
 - Code: https://github.com/fansunqi/IntentLoc
 - Jittor implementation: https://github.com/fansunqi/IntentLoc-Jittor
+- Model checkpoint: https://huggingface.co/fansunqi/IntentLoc-GUI-7B
 - Benchmark: https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench
 - Training data: https://huggingface.co/datasets/fansunqi/IntentLoc-Grounding-Data
 
