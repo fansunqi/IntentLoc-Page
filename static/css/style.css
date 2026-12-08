@@ -129,7 +129,7 @@ b, strong { font-weight: 600; }
 .section { padding: 88px 0; }
 .section.alt { background: var(--bg-alt); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .section.teaser { padding: 0 0 88px; }
-#abstract { padding-bottom: 48px; }
+#abstract { padding-bottom: 20px; }
 .section-title {
   font-family: var(--serif); font-weight: 600;
   font-size: clamp(28px, 3.4vw, 38px); line-height: 1.2;
