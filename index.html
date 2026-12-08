@@ -126,8 +126,8 @@
 
 <!-- ============ TEASER ============ -->
 <section class="section teaser">
-  <div class="container wide">
-    <figure class="figure">
+  <div class="container">
+    <figure class="figure framed teaser-fig">
       <img src="static/images/motivation.png" alt="Comparison of LLM coordinate prediction, detection models and IntentLoc" class="zoomable">
       <figcaption>
         <b>(a)</b> LLM-based coordinate prediction relies on an error-prone position-to-coordinate mapping, while
@@ -146,7 +146,7 @@
       Can GUI grounding be viewed as visual object detection? We fine-tune GroundingDINO, the most widely adopted open-vocabulary detector, on 500 to 1M GUI examples and report Hit@<i>k</i> on a validation split, ScreenSpot, ScreenSpot-v2 and ScreenSpot-Pro. A training-free OCR reranker helps separate failures of <em>localization</em> from failures of <em>semantic ranking</em>.
     </p>
     <div class="two-col">
-      <figure class="figure">
+      <figure class="figure framed">
         <img src="static/images/preanalysis.png" alt="Scaling GroundingDINO for GUI grounding" class="zoomable">
         <figcaption>Scaling GroundingDINO for GUI grounding. Rows show Hit@1/3/10; curves compare whole-prompt and target-span supervision, with and without OCR reranking.</figcaption>
       </figure>
@@ -439,7 +439,7 @@
           <button class="active" data-idx="0">Unreal Engine</button>
           <button data-idx="1">Excel (macOS)</button>
         </div>
-        <figure class="figure viewer-fig" id="conv-viewer">
+        <figure class="figure viewer-fig framed" id="conv-viewer">
           <img src="static/images/vis_crosshair_convergence_unreal.jpg" alt="Crosshair convergence example" class="zoomable">
           <figcaption></figcaption>
         </figure>
