@@ -212,6 +212,7 @@ b, strong { font-weight: 600; }
 .tbl tbody tr:not(.group):hover { background: #fbfbfe; }
 .tbl tr.sep { border-top: 1px solid var(--line); }
 .tbl tr.group td { background: #f6f6fa; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 7px 14px; }
+.tbl tr.count-row td { color: var(--muted); font-size: 13px; background: #fcfcfe; }
 .tbl tr.ours { background: var(--accent-soft); }
 .tbl tr.ours:hover { background: #fbe7da; }
 .tbl tr.ours.light { background: #fef8f3; }
