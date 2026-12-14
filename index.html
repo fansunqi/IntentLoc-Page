@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="static/css/style.css?v=5">
+  <link rel="stylesheet" href="static/css/style.css?v=6">
 </head>
 <body>
 
@@ -30,10 +30,28 @@
       <a href="#benchmark">Benchmark</a>
       <a href="#results">Results</a>
       <a href="#analysis">Analysis</a>
+      <a href="#embodied">Embodied</a>
+      <a href="#resources">Resources</a>
       <a href="#bibtex">BibTeX</a>
     </div>
   </div>
 </nav>
+
+<!-- Side table of contents (wide screens) -->
+<aside class="sidetoc" id="sidetoc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#abstract"><span class="toc-dot"></span><span class="toc-label">Abstract</span></a></li>
+    <li><a href="#preanalysis"><span class="toc-dot"></span><span class="toc-label">Motivation</span></a></li>
+    <li><a href="#method"><span class="toc-dot"></span><span class="toc-label">Method</span></a></li>
+    <li><a href="#benchmark"><span class="toc-dot"></span><span class="toc-label">Benchmark</span></a></li>
+    <li><a href="#results"><span class="toc-dot"></span><span class="toc-label">Results</span></a></li>
+    <li><a href="#analysis"><span class="toc-dot"></span><span class="toc-label">Analysis</span></a></li>
+    <li><a href="#embodied"><span class="toc-dot"></span><span class="toc-label">Embodied</span></a></li>
+    <li><a href="#resources"><span class="toc-dot"></span><span class="toc-label">Resources</span></a></li>
+    <li><a href="#bibtex"><span class="toc-dot"></span><span class="toc-label">BibTeX</span></a></li>
+  </ol>
+</aside>
 
 <!-- ============ HERO ============ -->
 <header class="hero" id="top">
@@ -74,7 +92,11 @@
       </a>
       <a class="btn" href="https://huggingface.co/fansunqi/IntentLoc-GUI-7B" target="_blank" rel="noopener">
         <span class="hf">🤗</span>
-        Model
+        GUI-7B Model
+      </a>
+      <a class="btn" href="https://huggingface.co/fansunqi/IntentLoc-Embodied-3B" target="_blank" rel="noopener">
+        <span class="hf">🤗</span>
+        Embodied-3B Model
       </a>
       <a class="btn" href="https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench" target="_blank" rel="noopener">
         <span class="hf">🤗</span>
@@ -469,14 +491,66 @@
   </div>
 </section>
 
+<!-- ============ EMBODIED ============ -->
+<section class="section" id="embodied">
+  <div class="container">
+    <h2 class="section-title"><span class="eyebrow">Beyond GUI</span>Generalization to Embodied Pointing</h2>
+    <p class="lead">
+      Intent-level object detection is not limited to screenshots. With the <em>same</em> architecture and training recipe as <span class="sc">IntentLoc-GUI-3B</span>, we train <b class="sc">IntentLoc-Embodied-3B</b> on a Qwen2.5-VL-3B-Instruct backbone for referring-expression pointing in cluttered real-world scenes.
+    </p>
+    <div class="emb-grid">
+      <div class="emb-text">
+        <div class="takeaway">
+          <div class="tk-icon">1</div>
+          <div>
+            <h4>Benchmark: RoboRefIt</h4>
+            <p>A robotic referring-expression grounding benchmark with 10,872 real-world RGB-D images and 50,758 expressions over 66 object categories. Nearly half of the images contain multiple instances of the same category, so the target is identifiable only from language. A prediction counts as correct when the predicted point falls inside the target region.</p>
+          </div>
+        </div>
+        <div class="takeaway">
+          <div class="tk-icon">2</div>
+          <div>
+            <h4>Far less training data</h4>
+            <p>We train on only 35K RoboRefIt training examples, a subset of the 200K corpus used by Embodied-R1, and still reach <b>87.05%</b>, ahead of all reported baselines.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <b>Open source.</b> The checkpoint is released as
+          <a href="https://huggingface.co/fansunqi/IntentLoc-Embodied-3B" target="_blank" rel="noopener">🤗 fansunqi/IntentLoc-Embodied-3B</a>,
+          and the <a href="https://github.com/fansunqi/IntentLoc" target="_blank" rel="noopener">code repository</a> includes the scripts to <b>train and evaluate</b> the embodied model.
+        </div>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table class="tbl results">
+            <thead><tr><th>Model</th><th>RoboRefIt Acc. (%)</th></tr></thead>
+            <tbody>
+            <tr><td>GPT-4o</td><td>15.28</td></tr>
+            <tr><td>RoboBrain</td><td>10.10</td></tr>
+            <tr><td>ASMv2</td><td>48.40</td></tr>
+            <tr><td>RoboPoint</td><td>49.82</td></tr>
+            <tr><td>FSD</td><td>56.73</td></tr>
+            <tr><td>Qwen2.5-VL</td><td>74.90</td></tr>
+            <tr><td>Embodied-SFT</td><td>83.85</td></tr>
+            <tr class="base"><td>Embodied-R1</td><td>85.58</td></tr>
+            <tr class="ours"><td><b class="sc">IntentLoc-Embodied-3B</b> (ours)</td><td><b>87.05</b><i class="up">+1.47</i></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Baseline scores are taken from Embodied-R1. Embodied-R1 is a general-purpose embodied model rather than a matched in-domain fine-tune, so this is not a controlled comparison.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ RESOURCES ============ -->
-<section class="section" id="resources">
+<section class="section alt" id="resources">
   <div class="container">
     <h2 class="section-title"><span class="eyebrow">Open Source</span>Resources</h2>
     <div class="res-grid">
       <a class="res" href="https://github.com/fansunqi/IntentLoc" target="_blank" rel="noopener">
         <div class="res-icon">⌘</div>
-        <div><h4>Code (PyTorch)</h4><p>Training, inference and evaluation code.</p><span class="res-url">github.com/fansunqi/IntentLoc</span></div>
+        <div><h4>Code (PyTorch)</h4><p>Training, inference and evaluation code for the GUI and embodied models.</p><span class="res-url">github.com/fansunqi/IntentLoc</span></div>
       </a>
       <a class="res" href="https://github.com/fansunqi/IntentLoc-Jittor" target="_blank" rel="noopener">
         <div class="res-icon">J</div>
@@ -485,6 +559,10 @@
       <a class="res" href="https://huggingface.co/fansunqi/IntentLoc-GUI-7B" target="_blank" rel="noopener">
         <div class="res-icon">🤗</div>
         <div><h4>IntentLoc-GUI-7B Checkpoint</h4><p>Model weights of IntentLoc-GUI-7B (Qwen2.5-VL-7B backbone).</p><span class="res-url">huggingface.co/fansunqi/IntentLoc-GUI-7B</span></div>
+      </a>
+      <a class="res" href="https://huggingface.co/fansunqi/IntentLoc-Embodied-3B" target="_blank" rel="noopener">
+        <div class="res-icon">🤗</div>
+        <div><h4>IntentLoc-Embodied-3B Checkpoint</h4><p>Embodied pointing model (Qwen2.5-VL-3B backbone); training &amp; eval code in the main repo.</p><span class="res-url">huggingface.co/fansunqi/IntentLoc-Embodied-3B</span></div>
       </a>
       <a class="res" href="https://huggingface.co/datasets/fansunqi/Atypical-GUI-Bench" target="_blank" rel="noopener">
         <div class="res-icon">🤗</div>
@@ -499,7 +577,7 @@
 </section>
 
 <!-- ============ BIBTEX ============ -->
-<section class="section alt" id="bibtex">
+<section class="section" id="bibtex">
   <div class="container narrow">
     <h2 class="section-title"><span class="eyebrow">Cite</span>BibTeX</h2>
     <div class="bib">
@@ -534,6 +612,6 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script defer src="static/js/main.js?v=3"></script>
+<script defer src="static/js/main.js?v=4"></script>
 </body>
 </html>

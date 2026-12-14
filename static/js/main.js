@@ -8,15 +8,25 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  const navLinks = [...document.querySelectorAll(".navlinks a")];
-  const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const toc = document.getElementById("sidetoc");
+  const navLinks = [...document.querySelectorAll(".navlinks a, .sidetoc a")];
+  const ids = [...new Set(navLinks.map(a => a.getAttribute("href")))];
+  const sections = ids.map(id => document.querySelector(id)).filter(Boolean);
+  const setActive = id => {
+    navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+    const cur = document.querySelector(`.navlinks a[href="#${id}"]`);
+    if (cur) {
+      const bar = cur.parentElement;
+      bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    }
+  };
   const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
-    });
+    entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach(s => spy.observe(s));
+  const onScrollToc = () => toc.classList.toggle("show", window.scrollY > hero.offsetHeight * 0.6);
+  window.addEventListener("scroll", onScrollToc, { passive: true });
+  onScrollToc();
 
   /* ---------- reveal on scroll ---------- */
   const revealTargets = document.querySelectorAll(
