@@ -27,6 +27,5 @@ Import this repository on https://vercel.com/new with Framework Preset **Other**
 
 ## TODO
 
-- Fill in authors / affiliations / venue (`#authors`, `#affiliations`, `#venue` in `index.html`)
-- Set the Paper PDF and arXiv button links (remove the `disabled` class)
+- Set the arXiv button link (remove the `disabled` class)
 - Complete the BibTeX entry
