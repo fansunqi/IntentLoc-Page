@@ -229,7 +229,7 @@ mark.hl {
 .bottleneck .m { font-family: var(--head); font-weight: 700; font-size: 50px; line-height: 1.08; margin-top: 4px; }
 .bottleneck .s { font-family: var(--hand); font-size: 27px; color: var(--ink2); margin-top: 6px; }
 .bottleneck .s .ic { width: 28px; height: 28px; vertical-align: -6px; margin-right: 6px; }
-.idea-eyebrow { position: absolute; left: 84px; top: 632px; font-family: var(--body); font-size: 28px; color: var(--orange); letter-spacing: 1.5px; }
+.idea-eyebrow { position: absolute; left: 84px; top: 632px; font-family: var(--body); font-size: 27px; color: var(--orange); letter-spacing: .6px; }
 .qcard { position: absolute; top: 676px; height: 250px; padding: 16px 26px; }
 .qcard.old { left: 84px; width: 630px; }
 .qcard.new { left: 810px; width: 1026px; border-width: 4px; }
