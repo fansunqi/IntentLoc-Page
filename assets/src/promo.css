@@ -145,14 +145,18 @@ mark.hl {
 }
 .s0-authors sup { font-size: 16px; color: var(--orange); font-weight: 700; margin-left: 1px; }
 .s0-affil {
-  position: absolute; left: 0; right: 0; top: 768px; text-align: center;
+  position: absolute; left: 0; right: 0; top: 758px; display: flex; justify-content: center; align-items: center; gap: 40px;
   font-family: var(--hand); font-size: 26px; color: var(--muted);
 }
-.s0-affil sup { color: var(--orange); font-weight: 700; margin-right: 2px; }
+.s0-affil .aff { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.s0-affil .aff img { height: 48px; width: auto; display: block; flex: none; }
+.s0-affil sup { color: var(--orange); font-weight: 700; margin-left: 1px; }
 .s0-foot {
-  position: absolute; left: 0; right: 0; bottom: 54px; text-align: center;
-  font-family: var(--mono); font-size: 25px; color: var(--ink2); letter-spacing: .5px;
+  position: absolute; left: 0; right: 0; bottom: 46px; text-align: center;
+  display: flex; justify-content: center; align-items: baseline; gap: 14px;
 }
+.s0-foot .fp-label { font-family: var(--hand); font-style: italic; font-size: 31px; color: var(--ink2); }
+.s0-foot .fp-url { font-family: var(--mono); font-weight: 600; font-size: 34px; color: var(--orange); letter-spacing: .3px; border-bottom: 3px solid rgba(226, 97, 29, .45); padding-bottom: 2px; }
 .aim { position: absolute; left: 150px; top: 196px; width: 150px; height: 150px; color: var(--orange); }
 .aim path, .aim circle { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; }
 .aim .dot { fill: currentColor; stroke: none; }

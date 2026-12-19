@@ -123,8 +123,10 @@ b, strong { font-weight: 600; }
 .author a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
 .author sup { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: 1px; }
 .authors:empty, .affiliations:empty, .venue:empty { display: none; }
-.affiliations { color: var(--muted); font-size: 15px; margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
-.affiliations sup { color: var(--accent); font-weight: 600; margin-right: 3px; }
+.affiliations { color: var(--muted); font-size: 15px; margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 30px; }
+.affiliations .aff { display: inline-flex; align-items: center; gap: 8px; }
+.affiliations .aff img { height: 30px; width: auto; display: block; flex: none; }
+.affiliations sup { color: var(--accent); font-weight: 600; margin-left: 2px; }
 .venue { margin-top: 12px; font-weight: 600; color: var(--accent); letter-spacing: .04em; }
 
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 30px 0 0; }
