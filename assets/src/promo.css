@@ -63,6 +63,7 @@ html, body { margin: 0; padding: 0; background: #141826; }
   font-family: var(--head); font-weight: 700; font-size: 92px; line-height: 1.0;
   letter-spacing: .2px; white-space: nowrap; margin: 0;
 }
+.headline.long { font-size: 76px; }
 .caption {
   position: absolute; left: 140px; right: 140px; bottom: 46px; z-index: 6;
   text-align: center; font-family: var(--hand); font-size: 31px; line-height: 1.35;
