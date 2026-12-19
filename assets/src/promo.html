@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IntentLoc — a short overview</title>
+<link rel="stylesheet" href="promo.css">
+</head>
+<body>
+<div id="stage">
+
+<!-- ============================================================ S0 : TITLE -->
+<section class="scene" id="s0" data-start="0" data-end="7">
+  <div class="hud"><span>IntentLoc · a short overview</span><span>ICLR 2027</span></div>
+
+  <svg class="aim" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="dash" cx="100" cy="100" r="76"/>
+    <circle class="dash" cx="100" cy="100" r="46"/>
+    <path d="M100 2 V 56 M100 144 V 198 M2 100 H 56 M144 100 H 198"/>
+    <circle class="dot" cx="100" cy="100" r="8"/>
+  </svg>
+  <svg class="aim aim2" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="dash" cx="100" cy="100" r="76"/>
+    <circle class="dash" cx="100" cy="100" r="46"/>
+    <path d="M100 2 V 56 M100 144 V 198 M2 100 H 56 M144 100 H 198"/>
+    <circle class="dot" cx="100" cy="100" r="8"/>
+  </svg>
+
+  <div class="s0-title">
+    <div class="venue-chip" data-in="0.15">ICLR 2027</div>
+    <div class="t1" data-in="0.3">Reframing GUI Grounding as</div>
+    <div class="t2" data-in="0.55"><mark class="hl" data-hl="1.0" data-hldur="0.8">Intent-Level Object Detection</mark></div>
+    <div class="t-sub" data-in="1.5">IntentLoc — a 2-minute overview</div>
+  </div>
+
+  <div class="s0-authors" data-in="1.9">
+    Sunqi Fan<sup>1,2</sup> &nbsp; Lingshan Chen<sup>1</sup> &nbsp; Shilong Liu<sup>3,4</sup> &nbsp; Xin Lai<sup>2</sup> &nbsp;
+    Chengquan Zhang<sup>2</sup> &nbsp; Zhiguang Liu<sup>2</sup> &nbsp; Meng-Hao Guo<sup>1</sup> &nbsp; Shi-Min Hu<sup>1</sup>
+  </div>
+  <div class="s0-affil" data-in="2.15">
+    <sup>1</sup>Tsinghua University &nbsp;&nbsp; <sup>2</sup>Tencent Hy &nbsp;&nbsp; <sup>3</sup>Princeton University &nbsp;&nbsp; <sup>4</sup>Columbia University
+  </div>
+  <div class="s0-foot" data-in="2.4">project page · intentloc.vercel.app</div>
+</section>
+
+<!-- ============================================================ S1 : PROBLEM -->
+<section class="scene" id="s1" data-start="7" data-end="23">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">1 / 6 · The blind spot</span></div>
+
+  <h2 class="headline" data-in="0.15">The model writes <mark class="hl" data-hl="0.85" data-hldur="0.6">coordinates as text</mark>.</h2>
+
+  <!-- sketch browser window -->
+  <div class="box win" style="left:90px;top:296px;width:800px;height:520px" data-in="0.9" data-dur="0.6">
+    <div class="win-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="win-title">Vivado — Simulation</span>
+    </div>
+    <div class="win-tools">
+      <span class="tool target" data-in="1.5">▷ Run</span>
+      <span class="tool" data-in="1.62">⏸</span>
+      <span class="tool" data-in="1.74">↻</span>
+      <span class="tool" data-in="1.86">◇</span>
+      <span class="tool" data-in="1.98">≡</span>
+    </div>
+    <div class="win-body">
+      <svg viewBox="0 0 760 340" preserveAspectRatio="none">
+        <g class="wgrid">
+          <path d="M0 60 H760 M0 120 H760 M0 180 H760 M0 240 H760 M0 300 H760"/>
+          <path d="M95 0 V340 M190 0 V340 M285 0 V340 M380 0 V340 M475 0 V340 M570 0 V340 M665 0 V340"/>
+        </g>
+        <path class="wline" style="stroke:#2f6fd6" d="M20 70 H110 V130 H200 V70 H290 V130 H380 V70 H470 V130 H560 V70 H650 V130 H740" data-draw="2.7" data-drawdur="1.7"/>
+        <path class="wline" style="stroke:#e2611d" d="M20 250 C 70 200 110 300 160 250 S 250 200 300 260 S 390 300 440 230 S 530 250 580 210 S 670 240 740 205" data-draw="3.3" data-drawdur="1.9"/>
+      </svg>
+    </div>
+    <div class="sticky" data-in="2.4">Run simulation<br>in Vivado</div>
+  </div>
+
+  <!-- coordinate prediction flow -->
+  <div class="coord-row">
+    <div class="box blue vlm" data-in="1.4">VLM</div>
+    <svg class="arrow" viewBox="0 0 120 40" data-draw="1.8" data-drawdur="0.5">
+      <path d="M4 21 C 34 14, 76 27, 112 20"/>
+      <path d="M95 9 C 103 14, 110 18 114 21 C 107 25, 99 30, 92 32"/>
+    </svg>
+    <div class="box tokenbox" data-in="2.1">
+      <div class="lbl">the model answers in text:</div>
+      <div class="tok"><span data-type="2.8" data-cps="20">( x = 513 , y = 125 )</span></div>
+    </div>
+  </div>
+
+  <div class="defnote" data-in="4.5">one coordinate pair → one pixel on the screen</div>
+
+  <div class="deflist">
+    <div class="defrow" data-in="5.2"><span class="ic ic-x"></span>error-prone position → coordinate mapping</div>
+    <div class="defrow" data-in="6.1"><span class="ic ic-x"></span>no explicit spatial supervision</div>
+    <div class="defrow" data-in="7.0"><span class="ic ic-x"></span>sensitive to resolution and UI variations</div>
+    <div class="defrow good" data-in="8.4"><span class="ic ic-check"></span>LLM understands high-level instructions</div>
+  </div>
+
+  <div class="caption" data-in="0.3" data-out="4.9">GUI grounding: given a screenshot and an instruction, click the right spot.</div>
+  <div class="caption" data-in="5.1" data-out="9.6">Coordinate prediction makes the model emit x and y as text tokens — with no explicit spatial supervision.</div>
+  <div class="caption" data-in="9.8">Error-prone, resolution-sensitive, and a poor use of the model's language understanding.</div>
+</section>
+
+<!-- ============================================================ S2 : IDEA -->
+<section class="scene" id="s2" data-start="23" data-end="41">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">2 / 6 · The idea</span></div>
+
+  <h2 class="headline" data-in="0.15">Detectors can look, but <mark class="hl" data-hl="0.8" data-hldur="0.6">not choose</mark>.</h2>
+
+  <div class="box candwin" data-in="0.9" data-dur="0.6">
+    <div class="mini">
+      <div class="mini-top"></div>
+      <i class="cbox" style="left:14px;top:46px" data-in="1.3"></i>
+      <i class="cbox" style="left:112px;top:46px" data-in="1.43"></i>
+      <i class="cbox" style="left:210px;top:46px" data-in="1.56"></i>
+      <i class="cbox target" style="left:14px;top:108px" data-in="1.69"></i>
+      <i class="cbox" style="left:112px;top:108px" data-in="1.82"></i>
+      <i class="cbox wrongtop" style="left:210px;top:108px" data-in="1.95"></i>
+      <i class="cbox" style="left:14px;top:170px" data-in="2.08"></i>
+      <i class="cbox" style="left:112px;top:170px" data-in="2.21"></i>
+      <i class="cbox" style="left:210px;top:170px" data-in="2.34"></i>
+    </div>
+    <div class="cand-label" data-in="1.1">9 proposed<br>boxes</div>
+    <span class="cand-tag t1" style="left:326px;top:122px" data-in="4.2">ranked #1 ✗</span>
+  </div>
+
+  <div class="idea-act-a">
+    <div class="ina-eq" data-in="1.4">Hit@1 ≪ Hit@3 ≤ Hit@10</div>
+    <div class="ina-sub" data-in="2.0">the intended element is usually proposed — just not ranked first.</div>
+    <div class="ocr-chip" data-in="2.9">＋ OCR reranker → big gain</div>
+  </div>
+
+  <div class="box orange bottleneck" data-in="3.4">
+    <div class="k">the takeaway</div>
+    <div class="m">Semantic ranking is the bottleneck.</div>
+    <div class="s"><span class="ic ic-check"></span>spatial localization &nbsp;&nbsp; <span class="ic ic-x"></span>intent understanding</div>
+  </div>
+
+  <div class="idea-eyebrow" data-in="9.4">THE FIX — CHANGE THE QUERY</div>
+
+  <div class="box qcard old" data-in="9.8">
+    <div class="who">conventional object detection</div>
+    <div class="q">“a running girl”</div>
+    <div class="a">the query names <b>what the object is</b></div>
+  </div>
+
+  <svg class="arrow idea-arrow" viewBox="0 0 120 40" data-draw="10.4" data-drawdur="0.5">
+    <path d="M4 21 C 34 14, 76 27, 112 20"/>
+    <path d="M95 9 C 103 14, 110 18 114 21 C 107 25, 99 30, 92 32"/>
+  </svg>
+
+  <div class="box orange qcard new" data-in="10.5" data-pop="10.5">
+    <div class="who">Intent-Level Object Detection · ILOD</div>
+    <div class="q">“Run simulation in Vivado”</div>
+    <div class="a">the query states <b>what the user intends to do</b> — not what the object is called</div>
+  </div>
+
+  <div class="caption" data-in="0.3" data-out="6.5">What if GUI grounding is just object detection? Fine-tune GroundingDINO on GUI data.</div>
+  <div class="caption" data-in="6.7" data-out="10.6">It proposes GUI-element-like regions, but rarely ranks the intended one first.</div>
+  <div class="caption" data-in="10.8">A query that states the user's intent: Intent-Level Object Detection.</div>
+</section>
+
+<!-- ============================================================ S3 : METHOD -->
+<section class="scene" id="s3" data-start="41" data-end="65">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">3 / 6 · How it works</span></div>
+
+  <h2 class="headline" data-in="0.15">Ask with intent. Look with a <mark class="hl" data-hl="0.85" data-hldur="0.6">crosshair</mark>.</h2>
+
+  <div class="mrow" style="top:232px" data-in="0.7">
+    <div class="num">1</div>
+    <div class="mbody">
+      <div class="mt"><b>Semantic query</b> from the VLM — a placeholder token reads the instruction</div>
+      <div class="pills">
+        <span class="mpill">screenshot + instruction</span>
+        <span class="mpill b">VLM backbone</span>
+        <span class="mpill o">semantic query q⁽⁰⁾</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mrow" style="top:358px" data-in="2.2">
+    <div class="num">2</div>
+    <div class="mbody">
+      <div class="mt"><b>Dual visual fusion</b> — raw + contextualized features, then the encoder</div>
+      <div class="mf">ẽⱼ = ρ·eⱼ + (1 − ρ)·hⱼᵛ &nbsp;→&nbsp; Encoder &nbsp;→&nbsp; visual memory Z</div>
+    </div>
+  </div>
+
+  <div class="mrow" style="top:484px" data-in="4.6">
+    <div class="num">3</div>
+    <div class="mbody">
+      <div class="mt"><b>Crosshair Attention</b> — a 2D crosshair steers each decoder layer's attention</div>
+      <div class="mf">aⱼ⁽ˡ,ᵏ⁾ = ⟨Q, Kⱼ⟩ / √d − ‖cⱼ − r⁽ˡ⁾‖² / (2 sₗ²)</div>
+      <div class="ms">a Gaussian prior, zero at the crosshair: distant patches are smoothly suppressed</div>
+    </div>
+  </div>
+
+  <div class="mrow" style="top:652px" data-in="8.6">
+    <div class="num">4</div>
+    <div class="mbody">
+      <div class="mt"><b>Layer-wise supervision</b> — every crosshair is pulled to the target center</div>
+      <div class="mf">L_crosshair = (1/L) Σₗ L1(r⁽ˡ⁾, r*)</div>
+    </div>
+  </div>
+
+  <div class="mrow" style="top:782px" data-in="17.2">
+    <div class="num">5</div>
+    <div class="mbody">
+      <div class="mt"><b>Direct Cross-Attention Readout</b> — final attention logits → patch distribution</div>
+      <div class="mf" style="font-size:24px">ŷⱼ = softmaxⱼ( Σₖ [softmax(ω)]ₖ aⱼ⁽ᴸ,ᵏ⁾ )</div>
+      <div class="mf" style="font-size:24px;margin-top:4px">L = KL(y ‖ ŷ) + 0.2·L_crosshair</div>
+    </div>
+  </div>
+
+  <!-- polaroid with animated crosshair -->
+  <div class="polaroid s3-photo" style="transform:rotate(1.1deg)" data-in="0.9">
+    <div class="tape" style="left:280px;top:-16px"></div>
+    <div class="photo-wrap">
+      <img src="../../static/images/bench_partial_ui_view_2.jpg" alt="">
+      <div class="xh-layer" data-in="4.1">
+        <svg class="xh-svg" viewBox="0 0 826 544" preserveAspectRatio="none">
+          <path class="xh-trail" id="xh-trail" d="M500 336 L600 196 L702 96 L769 45"/>
+        </svg>
+        <div class="xh-pulse" id="xh-pulse"></div>
+        <div class="xh" id="xh"></div>
+        <div class="xh-label" id="xh-label">L1</div>
+      </div>
+      <div class="patch-grid" id="pgrid" data-in="13.8"></div>
+      <div class="pgrid-lab" data-in="13.8">patch distribution</div>
+    </div>
+    <div class="ph-cap">crosshair trajectory — illustrative example</div>
+  </div>
+
+  <div class="s3-dist" data-in="4.3">
+    <div class="s3-dist-lbl">‖r⁽ˡ⁾ − r*‖ · mean distance to the target on ScreenSpot-Pro</div>
+    <div class="d-pills">
+      <span class="d-pill">L1 0.39</span>
+      <span class="d-arrow">→</span>
+      <span class="d-pill">L2 0.29</span>
+      <span class="d-arrow">→</span>
+      <span class="d-pill">L3 0.27</span>
+      <span class="d-arrow">→</span>
+      <span class="d-pill">pred 0.15</span>
+    </div>
+  </div>
+
+  <div class="caption" data-in="0.3" data-out="6.9">The VLM turns the instruction into a semantic query; raw and contextualized visual features are fused into visual memory.</div>
+  <div class="caption" data-in="7.1" data-out="12.6">Crosshair Attention adds a Gaussian spatial prior around a crosshair that every decoder layer predicts and refines.</div>
+  <div class="caption" data-in="12.8" data-out="17.6">Each crosshair is directly supervised toward the target, so localization sharpens layer by layer.</div>
+  <div class="caption" data-in="17.8">Direct Cross-Attention Readout turns the final attention logits into a patch distribution — no coordinate tokens.</div>
+</section>
+
+<!-- ============================================================ S4 : RESULTS -->
+<section class="scene" id="s4" data-start="65" data-end="84">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">4 / 6 · Results</span></div>
+
+  <h2 class="headline" data-in="0.15">Precise grounding, <mark class="hl" data-hl="0.8" data-hldur="0.6">across the board</mark>.</h2>
+
+  <div class="legend" data-in="0.8">
+    <span><i style="background:#d9d6c8"></i>Qwen2.5-VL-7B-Finetuned</span>
+    <span><i style="background:#9dbff5"></i>GUI-Actor-7B</span>
+    <span><i style="background:#ffb98a"></i>IntentLoc-GUI-7B (ours)</span>
+  </div>
+
+  <div class="chart">
+    <div class="gridline" style="top:8px"><span>100</span></div>
+    <div class="gridline" style="top:93px"><span>75</span></div>
+    <div class="gridline" style="top:178px"><span>50</span></div>
+    <div class="gridline" style="top:263px"><span>25</span></div>
+
+    <div class="bars-wrap">
+      <div class="grp">
+        <div class="vbar base" data-bar="1.3" data-val="42.4" data-max="100" data-dur="0.8"><span class="vv" data-in="1.9">42.4</span></div>
+        <div class="vbar actor" data-bar="1.45" data-val="44.6" data-max="100" data-dur="0.8"><span class="vv" data-in="2.05">44.6</span></div>
+        <div class="vbar ours" data-bar="1.6" data-val="58.1" data-max="100" data-dur="0.8"><span class="vv" data-in="2.2">58.1</span></div>
+        <div class="glabel">ScreenSpot-Pro</div>
+      </div>
+      <div class="grp">
+        <div class="vbar base" data-bar="1.85" data-val="47.5" data-max="100" data-dur="0.8"><span class="vv" data-in="2.45">47.5</span></div>
+        <div class="vbar actor" data-bar="2.0" data-val="42.2" data-max="100" data-dur="0.8"><span class="vv" data-in="2.6">42.2</span></div>
+        <div class="vbar ours" data-bar="2.15" data-val="56.4" data-max="100" data-dur="0.8"><span class="vv" data-in="2.75">56.4</span></div>
+        <div class="glabel">OSWorld-G</div>
+      </div>
+      <div class="grp">
+        <div class="vbar base" data-bar="2.55" data-val="73.0" data-max="100" data-dur="0.8"><span class="vv" data-in="3.15">73.0</span></div>
+        <div class="vbar actor" data-bar="2.7" data-val="76.5" data-max="100" data-dur="0.8"><span class="vv" data-in="3.3">76.5</span></div>
+        <div class="vbar ours" data-bar="2.85" data-val="85.7" data-max="100" data-dur="0.8"><span class="vv" data-in="3.45">85.7</span></div>
+        <div class="glabel">MMBench-GUI-L2</div>
+      </div>
+      <div class="grp">
+        <div class="vbar base" data-bar="3.25" data-val="64.9" data-max="100" data-dur="0.8"><span class="vv" data-in="3.85">64.9</span></div>
+        <div class="vbar actor" data-bar="3.4" data-val="68.2" data-max="100" data-dur="0.8"><span class="vv" data-in="4.0">68.2</span></div>
+        <div class="vbar ours" data-bar="3.55" data-val="84.4" data-max="100" data-dur="0.8"><span class="vv" data-in="4.15">84.4</span></div>
+        <div class="glabel">UI-I2E-Bench</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box orange statcard" data-in="0.9">
+    <div class="big"><span data-count="1.6" data-to="10.6" data-dec="1" data-dur="1.1" data-pre="+">+10.6</span></div>
+    <div class="biglab">points over coordinate-prediction baselines</div>
+    <div class="sub">averaged with equal weight over 4 GUI grounding benchmarks and 2 model sizes — same backbone and training data.</div>
+  </div>
+
+  <!-- Act B: Atypical-GUI-Bench -->
+  <div class="atyp">
+    <div class="h" data-in="11.3">Atypical-GUI-Bench</div>
+    <div class="s" data-in="11.6">1,000 manually curated in-the-wild screenshots · 6 categories</div>
+    <div class="stat" data-in="12.0">3B: <b data-count="12.1" data-to="56.1" data-dec="1" data-dur="0.9" data-suf="%">56.1%</b> &nbsp;<span style="color:var(--orange)">+16.9</span> over Qwen2.5-VL-3B-Finetuned</div>
+  </div>
+
+  <div class="thumb-fan">
+    <div class="thumb" style="left:0;top:30px;transform:rotate(-5deg)" data-in="11.5" data-pop="11.5"><img src="../../static/images/bench_device_mockup.jpg" alt=""><div class="th-lab">device mockup</div></div>
+    <div class="thumb" style="left:154px;top:4px;transform:rotate(3deg)" data-in="11.7" data-pop="11.7"><img src="../../static/images/bench_long_screenshot_2.jpg" alt=""><div class="th-lab">long screenshot</div></div>
+    <div class="thumb" style="left:308px;top:32px;transform:rotate(-2deg)" data-in="11.9" data-pop="11.9"><img src="../../static/images/bench_multi_panel_design.jpg" alt=""><div class="th-lab">multi-panel design</div></div>
+    <div class="thumb" style="left:462px;top:6px;transform:rotate(4deg)" data-in="12.1" data-pop="12.1"><img src="../../static/images/bench_multi_window_or_pane.jpg" alt=""><div class="th-lab">multi-window / pane</div></div>
+    <div class="thumb" style="left:616px;top:32px;transform:rotate(-3deg)" data-in="12.3" data-pop="12.3"><img src="../../static/images/bench_partial_ui_view_2.jpg" alt=""><div class="th-lab">partial UI view</div></div>
+    <div class="thumb" style="left:770px;top:8px;transform:rotate(2deg)" data-in="12.5" data-pop="12.5"><img src="../../static/images/bench_photographed_screen.jpg" alt=""><div class="th-lab">photographed screen</div></div>
+  </div>
+
+  <div class="caption" data-in="0.3" data-out="6.0">On four GUI grounding benchmarks, IntentLoc-GUI-7B beats every baseline at its scale.</div>
+  <div class="caption" data-in="6.2" data-out="11.2">Across four benchmarks and two model sizes, IntentLoc outperforms pure coordinate prediction by 10.6 points on average.</div>
+  <div class="caption" data-in="11.4">Atypical-GUI-Bench: 1,000 in-the-wild screenshots, 6 categories — the 3B model reaches 56.1%, +16.9 over its matched baseline.</div>
+</section>
+
+<!-- ============================================================ S5 : EMBODIED -->
+<section class="scene" id="s5" data-start="84" data-end="93">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">5 / 6 · Beyond screens</span></div>
+
+  <h2 class="headline" data-in="0.15">The same idea works in the <mark class="hl" data-hl="0.8" data-hldur="0.5">real world</mark>.</h2>
+
+  <div class="emb-bars">
+    <div class="emb-row actor" data-in="0.8">
+      <div class="emb-name">Embodied-R1<small>general-purpose embodied model</small></div>
+      <div class="emb-track">
+        <div class="hbar" data-bar="1.2" data-val="85.58" data-max="100" data-dur="1.0" data-dir="x"></div>
+        <span class="emb-val" data-in="1.9" data-count="1.9" data-to="85.58" data-dec="2">85.58</span>
+      </div>
+    </div>
+    <div class="emb-row ours" data-in="1.2">
+      <div class="emb-name">IntentLoc-Embodied-3B<small>trained on 35K RoboRefIt examples</small></div>
+      <div class="emb-track">
+        <div class="hbar" data-bar="1.8" data-val="87.05" data-max="100" data-dur="1.0" data-dir="x"></div>
+        <span class="emb-val o" data-in="2.5" data-count="2.5" data-to="87.05" data-dec="2">87.05</span>
+      </div>
+    </div>
+    <div class="emb-note" data-in="3.0">RoboRefIt pointing accuracy (%). Embodied-R1 uses a 200K corpus — not a controlled comparison.</div>
+  </div>
+
+  <div class="emb-scene">
+    <span class="chip" style="position:absolute;left:16px;top:0;font-size:29px" data-in="0.9">instruction: “grasp the mug on the table”</span>
+    <svg viewBox="0 0 830 560">
+      <!-- table -->
+      <path d="M40 432 C 220 424 620 440 790 430" data-draw="1.0" data-drawdur="0.7"/>
+      <path d="M112 432 L 98 540" data-draw="1.2" data-drawdur="0.4"/>
+      <path d="M718 432 L 734 540" data-draw="1.25" data-drawdur="0.4"/>
+      <!-- plant -->
+      <path d="M158 372 H 252 L 242 426 H 168 Z" data-draw="1.4" data-drawdur="0.5"/>
+      <path d="M205 372 C 182 330 188 282 205 262 C 224 286 228 330 205 372" data-draw="1.55" data-drawdur="0.5"/>
+      <path d="M205 330 C 232 318 246 302 250 286" data-draw="1.65" data-drawdur="0.4"/>
+      <!-- cup -->
+      <path d="M596 374 H 660 L 652 426 H 602 Z" data-draw="1.6" data-drawdur="0.5"/>
+      <path d="M660 386 C 694 384 694 418 655 414" data-draw="1.72" data-drawdur="0.4"/>
+      <!-- mug (target) -->
+      <path d="M350 322 L 356 426 H 470 L 476 322 Z" data-draw="1.75" data-drawdur="0.6"/>
+      <path d="M350 322 C 382 312 446 312 476 322" data-draw="1.85" data-drawdur="0.4"/>
+      <path d="M476 346 C 532 340 534 404 474 402" data-draw="1.95" data-drawdur="0.5"/>
+      <path d="M396 300 C 386 280 406 270 396 250" data-draw="2.05" data-drawdur="0.4"/>
+      <path d="M432 300 C 422 280 442 270 432 250" data-draw="2.12" data-drawdur="0.4"/>
+      <!-- crosshair -->
+      <g id="emb-xh">
+        <circle cx="413" cy="374" r="56" style="stroke:var(--orange)"/>
+        <path d="M413 300 V 448 M339 374 H 487" style="stroke:var(--orange)" data-draw="2.3" data-drawdur="0.4"/>
+        <circle cx="413" cy="374" r="8" style="fill:var(--orange);stroke:none"/>
+      </g>
+      <circle id="emb-pulse" cx="413" cy="374" r="56" style="stroke:var(--orange);opacity:0"/>
+    </svg>
+  </div>
+
+  <div class="emb-res" data-in="4.0">
+    <span class="hf">🤗</span>
+    <div><b>fansunqi/IntentLoc-Embodied-3B</b> is public — training &amp; evaluation code in the repo.</div>
+  </div>
+
+  <div class="caption" data-in="0.3" data-out="4.4">Same architecture, new domain: 35K RoboRefIt examples teach real-world pointing.</div>
+  <div class="caption" data-in="4.6">87.05% on RoboRefIt, above Embodied-R1's 85.58% — with far less training data.</div>
+</section>
+
+<!-- ============================================================ S6 : OUTRO -->
+<section class="scene" id="s6" data-start="93" data-end="108">
+  <div class="hud"><span>IntentLoc · a short overview</span><span class="ch">6 / 6 · Open science</span></div>
+
+  <h2 class="headline" data-in="0.15">Everything is <mark class="hl" data-hl="0.75" data-hldur="0.5">open</mark>.</h2>
+
+  <div class="s6-title">
+    <div class="t" data-in="0.6">Reframing GUI Grounding as<br>Intent-Level Object Detection</div>
+    <div class="s" data-in="1.0">IntentLoc · ICLR 2027</div>
+  </div>
+
+  <div class="res-row r1">
+    <span class="chip" data-in="1.3" data-pop="1.3">Code (PyTorch)</span>
+    <span class="chip" data-in="1.45" data-pop="1.45">Code (Jittor)</span>
+    <span class="chip" data-in="1.6" data-pop="1.6">🤗 IntentLoc-GUI-7B</span>
+    <span class="chip" data-in="1.75" data-pop="1.75">🤗 IntentLoc-Embodied-3B</span>
+  </div>
+  <div class="res-row r2">
+    <span class="chip" data-in="1.9" data-pop="1.9">🤗 Atypical-GUI-Bench</span>
+    <span class="chip" data-in="2.05" data-pop="2.05">🤗 IntentLoc-Grounding-Data</span>
+  </div>
+
+  <div class="links-row">
+    <span class="link-slot" data-in="2.3"><span class="k">arXiv</span><span class="v empty" id="lnk-arxiv">to be added</span></span>
+    <span class="link-slot" data-in="2.45"><span class="k">🤗 Paper</span><span class="v empty" id="lnk-hf">to be added</span></span>
+    <span class="link-slot" data-in="2.6"><span class="k">🌐</span><span class="v" style="color:var(--ink);font-weight:600;font-family:var(--mono)">intentloc.vercel.app</span></span>
+  </div>
+
+  <div class="s6-authors" data-in="2.9">
+    Sunqi Fan<sup>1,2</sup> &nbsp; Lingshan Chen<sup>1</sup> &nbsp; Shilong Liu<sup>3,4</sup> &nbsp; Xin Lai<sup>2</sup> &nbsp;
+    Chengquan Zhang<sup>2</sup> &nbsp; Zhiguang Liu<sup>2</sup> &nbsp; Meng-Hao Guo<sup>1</sup> &nbsp; Shi-Min Hu<sup>1</sup><br>
+    <span style="font-family:var(--hand);font-size:23px;color:var(--muted)"><sup>1</sup>Tsinghua University &nbsp; <sup>2</sup>Tencent Hy &nbsp; <sup>3</sup>Princeton University &nbsp; <sup>4</sup>Columbia University</span>
+  </div>
+
+  <div class="s6-qr" data-in="3.2" data-pop="3.2">
+    <img src="qr.png" alt="QR code to the project page">
+    <div class="ql">scan for the<br>project page</div>
+  </div>
+
+  <div class="s6-thanks" data-in="3.8">Thank you!</div>
+</section>
+
+</div>
+
+<div id="controls">
+  <button id="btn-play">⏸ Pause</button>
+  <input id="scrubber" type="range" min="0" max="108" step="0.01" value="0">
+  <span id="clock">0.00 / 108.0</span>
+</div>
+
+<script src="promo.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* local fonts for the promo video */
+@font-face{font-family:'Caveat';font-style:normal;font-weight:400 700;font-display:block;src:url('./Caveat-400_700.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:block;src:url('./JetBrainsMono-400.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:block;src:url('./JetBrainsMono-600.woff2') format('woff2');}
+@font-face{font-family:'Kalam';font-style:normal;font-weight:300;font-display:block;src:url('./Kalam-300.woff2') format('woff2');}
+@font-face{font-family:'Kalam';font-style:normal;font-weight:400;font-display:block;src:url('./Kalam-400.woff2') format('woff2');}
+@font-face{font-family:'Kalam';font-style:normal;font-weight:700;font-display:block;src:url('./Kalam-700.woff2') format('woff2');}
+@font-face{font-family:'Patrick Hand';font-style:normal;font-weight:400;font-display:block;src:url('./PatrickHand-400.woff2') format('woff2');}
