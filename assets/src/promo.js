@@ -6,8 +6,8 @@
      while a value is empty.
      ============================================================ */
   const LINKS = {
-    arxiv: "",      // e.g. "arxiv.org/abs/2612.xxxxx"
-    hfPaper: "",    // e.g. "huggingface.co/papers/2612.xxxxx"
+    arxiv: "arxiv.org/abs/2612.32063",
+    hfPaper: "huggingface.co/papers/2612.32063",
   };
 
   const TOTAL = 108;

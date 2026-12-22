@@ -351,15 +351,16 @@ mark.hl {
 .res-row.r1 { top: 430px; }
 .res-row.r2 { top: 514px; }
 .res-row .chip { font-size: 29px; padding: 6px 22px; }
-.links-row { position: absolute; left: 0; right: 0; top: 612px; display: flex; justify-content: center; gap: 26px; align-items: center; }
+.links-row { position: absolute; left: 0; right: 0; top: 602px; display: flex; justify-content: center; gap: 26px; align-items: center; }
+.links-row.r2 { top: 664px; }
 .link-slot { display: inline-flex; align-items: center; gap: 10px; font-family: var(--body); font-size: 29px; color: var(--ink2); padding: 6px 20px; border: 2.5px dashed #b9b6aa; border-radius: 12px 4px 12px 5px; background: #fffdf8; }
 .link-slot .k { color: var(--ink); }
 .link-slot .v { font-family: var(--mono); font-size: 23px; color: var(--muted); }
 .link-slot .v.empty { border-bottom: 2px dashed #c2bfb3; padding: 0 18px; font-style: normal; }
-.s6-authors { position: absolute; left: 140px; right: 140px; top: 690px; text-align: center; font-family: var(--body); font-size: 27px; line-height: 1.5; }
+.s6-authors { position: absolute; left: 140px; right: 140px; top: 748px; text-align: center; font-family: var(--body); font-size: 27px; line-height: 1.5; }
 .s6-authors sup { font-size: 15px; color: var(--orange); font-weight: 700; }
 .s6-affil { position: absolute; left: 0; right: 0; top: 762px; text-align: center; font-family: var(--hand); font-size: 24px; color: var(--muted); }
-.s6-qr { position: absolute; right: 150px; top: 600px; width: 190px; text-align: center; }
+.s6-qr { position: absolute; right: 150px; top: 590px; width: 190px; text-align: center; }
 .s6-qr img { width: 150px; height: 150px; display: block; margin: 0 auto; border: 3px solid var(--ink); border-radius: 8px; background: #fff; padding: 6px; }
 .s6-qr .ql { font-family: var(--body); font-size: 21px; color: var(--ink2); margin-top: 4px; line-height: 1.15; }
 .s6-thanks { position: absolute; left: 0; right: 0; bottom: 54px; text-align: center; font-family: var(--head); font-weight: 700; font-size: 58px; color: var(--ink); }
