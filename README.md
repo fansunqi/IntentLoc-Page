@@ -24,8 +24,3 @@ Plain static HTML, no build step. Preview locally with `python3 -m http.server` 
 ## Deploy (Vercel)
 
 Import this repository on https://vercel.com/new with Framework Preset **Other**, empty Build Command, and Output Directory `.` (the repo root). Every push to `main` redeploys automatically.
-
-## TODO
-
-- Set the arXiv button link (remove the `disabled` class)
-- Complete the BibTeX entry
